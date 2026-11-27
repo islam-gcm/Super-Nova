@@ -69,17 +69,21 @@ AUTH_COOKIE_SAME_SITE=none
 AUTH_COOKIE_SECURE=true
 ```
 
-That setup depends on cross-site cookies and may be affected by browser
-third-party-cookie restrictions. Custom domains are the reliable design.
+The Virtual Club also keeps the API session token in browser tab storage and
+sends it on requests. This supports login when the browser blocks cross-site
+cookies. Closing the tab clears that fallback session; log in again in a new
+tab if the cookie is unavailable.
 
 Render supplies `PORT` automatically. Free Render blocks outbound SMTP ports,
 so use `BREVO_API_KEY` to send over HTTPS. It also has no dashboard shell or
-one-off jobs. To create the first Lead on a free service, temporarily add
+one-off jobs. To create or upgrade the first Super Admin on a free service, temporarily add
 `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (10+ characters), and set the
 start command to `npm run seed:admin && npm start`. Deploy once, confirm the
-`Lead account ready` message, then immediately restore the start command to
+`Super Admin account ready` message, then immediately restore the start command to
 `npm start` and remove the three `ADMIN_*` variables. Do not leave the seed
-command in place because each restart would reset that account's password.
+command in place because each restart would reset that account's password and
+invalidate its sessions. If this is an existing deployment, use the existing
+Lead email as `ADMIN_EMAIL` to promote that account to Super Admin.
 Run `npm run seed:official-content` only if the original achievements are needed.
 
 On a paid host, SMTP remains available when `BREVO_API_KEY` is unset and
@@ -102,8 +106,9 @@ VITE_API_URL=https://api.supernova.example/api/v1
 ```
 
 The included `vercel.json` sends client-side routes such as `/join`, `/activate`,
-and `/workspace/tasks` to `index.html`. The root route opens `/login`;
-only `/join` and `/activate` remain public for applications and invitations.
+`/forgot-password`, `/reset-password`, and `/workspace/tasks` to `index.html`.
+The root route opens `/login`; `/join`, `/activate`, and password recovery are
+public.
 
 ## 4. Official frontend
 
@@ -131,7 +136,21 @@ The official site's Join us button opens the public application route at
 2. Open Brevo's API-key settings and create an API key.
 3. Set `BREVO_API_KEY` only on the backend; do not place it in either Vercel
    frontend. An SMTP key will not work for this HTTPS request.
-5. Send an acceptance and rejection through a controlled application before launch.
+4. Send an acceptance, rejection, and password reset through controlled accounts before launch.
+
+## Role changes
+
+- The seeded account is Super Admin and can delegate `manageMembers` and
+  `exportData` separately to Leads from the Members page.
+- Leads without `manageMembers` can review and reject applications, but cannot
+  accept an application, edit a member, or delete one.
+- HR can accept applications and delete members. Deletion removes login access
+  and personal account details; an anonymized record remains so task history
+  and audit references remain valid.
+- Managers and Department Heads can create tasks and review assignments, with
+  no access to applications, members, or site administration.
+- Super Admin, HR, and authorized Leads can download full `.xlsx` records from
+  the dashboard. These files contain personal data; store them appropriately.
 
 ## 6. Release order
 

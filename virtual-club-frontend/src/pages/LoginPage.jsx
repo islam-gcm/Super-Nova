@@ -55,6 +55,7 @@ export default function LoginPage() {
             <button className="button button-primary button-wide" disabled={busy}>{busy ? "Checking credentials..." : "Log in"}<ArrowRight size={17} /></button>
           </form>
           <div className="auth-help"><span>Not a member yet?</span><Link to="/join">Send an application</Link></div>
+          <div className="auth-privacy-link"><Link to="/forgot-password">Forgot your password?</Link></div>
           <div className="auth-privacy-link"><Link to="/privacy">Privacy Policy</Link></div>
         </motion.section>
       </main>

@@ -25,8 +25,8 @@ export default function TasksPage() {
   const [submitTarget, setSubmitTarget] = useState(null);
   const [submission, setSubmission] = useState({ note: "", url: "" });
   const [taskForm, setTaskForm] = useState(initialTask);
-  const canCreate = hasRole("lead", "hr", "department_head");
-  const isPrivileged = hasRole("lead", "hr");
+  const canCreate = hasRole("super_admin", "lead", "hr", "manager", "department_head");
+  const isPrivileged = canCreate;
 
   const load = useCallback(async () => {
     setLoading(true);

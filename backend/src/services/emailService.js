@@ -48,6 +48,10 @@ const sendViaBrevoApi = async ({ to, subject, text }) => {
   return response.json();
 };
 
+const sendEmail = ({ to, subject, text }) => env.brevoApiKey
+  ? sendViaBrevoApi({ to, subject, text })
+  : getTransporter().sendMail({ from: env.smtp.from, to, subject, text });
+
 const sendApplicationDecision = async ({ application, decision, inviteToken }) => {
   const accepted = decision === "accepted";
   const subject = accepted ? "Welcome to SuperNova" : "Your SuperNova application";
@@ -58,16 +62,7 @@ const sendApplicationDecision = async ({ application, decision, inviteToken }) =
     ? `Your application was accepted. Activate your account within ${env.inviteExpiresHours} hours: ${activationUrl}`
     : "Thank you for applying to SuperNova. Your application was not accepted at this time.";
 
-  if (env.brevoApiKey) {
-    return sendViaBrevoApi({ to: application.email, subject, text });
-  }
-
-  return getTransporter().sendMail({
-    from: env.smtp.from,
-    to: application.email,
-    subject,
-    text,
-  });
+  return sendEmail({ to: application.email, subject, text });
 };
 
-module.exports = { sendApplicationDecision };
+module.exports = { sendApplicationDecision, sendEmail };

@@ -4,7 +4,7 @@ const { env } = require("../config/env");
 
 const createAccessToken = (user) => {
   return jwt.sign(
-    { sub: user.id, roles: user.roles },
+    { sub: user.id, version: user.authVersion || 0 },
     env.jwtSecret,
     { expiresIn: env.jwtExpiresIn, issuer: "supernova-api", audience: "supernova-web" }
   );

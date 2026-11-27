@@ -5,6 +5,7 @@ const { sendData } = require("../utils/response");
 const { pagination, paginationMeta } = require("../utils/pagination");
 const { decideApplication } = require("../services/applicationService");
 const { assertRegistrationOpen } = require("../services/registrationService");
+const { canManageMembers } = require("../services/permissions");
 
 const create = async (req, res) => {
   await assertRegistrationOpen(ApiError);
@@ -41,6 +42,9 @@ const list = async (req, res) => {
 const decide = async (req, res) => {
   const { id } = req.validated.params;
   const { decision, note, departmentId } = req.validated.body;
+  if (decision === "accepted" && !canManageMembers(req.user)) {
+    throw new ApiError(403, "FORBIDDEN", "Super Admin approval is required to add members");
+  }
   const result = await decideApplication({
     applicationId: id,
     decision,
@@ -58,4 +62,12 @@ const decide = async (req, res) => {
   return sendData(res, data);
 };
 
-module.exports = { create, list, decide };
+const exportAll = async (_req, res) => {
+  const applications = await MembershipApplication.find()
+    .populate("preferredDepartment", "name")
+    .populate("reviewedBy", "fullName email")
+    .sort({ createdAt: -1 }).lean();
+  return sendData(res, { applications });
+};
+
+module.exports = { create, list, decide, exportAll };

@@ -5,10 +5,13 @@ import Modal from "../components/Modal";
 import PageIntro from "../components/PageIntro";
 import { EmptyState, ErrorState, LoadingState, StatusBadge } from "../components/Feedback";
 import { useToast } from "../state/ToastContext";
+import { useAuth } from "../state/AuthContext";
 import { errorMessage, formatDate } from "../lib/format";
 
 export default function ApplicationsPage() {
   const { showToast } = useToast();
+  const { user } = useAuth();
+  const canAccept = user.roles.includes("super_admin") || user.roles.includes("hr") || (user.roles.includes("lead") && user.permissions?.manageMembers);
   const [applications, setApplications] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [status, setStatus] = useState("pending");
@@ -70,7 +73,7 @@ export default function ApplicationsPage() {
               <div className="application-contact"><span><Mail size={14} />{application.email}</span><span><Phone size={14} />{application.phone}</span></div>
               <div className="application-summary"><p>{application.motivation}</p><div>{application.interests?.map((interest) => <span key={interest}>{interest}</span>)}</div></div>
               <div className="application-meta"><StatusBadge status={application.status} /><span>Applied {formatDate(application.createdAt)}</span>{application.preferredDepartment && <strong>{application.preferredDepartment.name}</strong>}</div>
-              {application.status === "pending" && <div className="application-actions"><button className="button button-danger button-small" onClick={() => openDecision(application, "rejected")}><X size={15} /> Reject</button><button className="button button-primary button-small" onClick={() => openDecision(application, "accepted")}><Check size={15} /> Accept</button></div>}
+              {application.status === "pending" && <div className="application-actions"><button className="button button-danger button-small" onClick={() => openDecision(application, "rejected")}><X size={15} /> Reject</button>{canAccept && <button className="button button-primary button-small" onClick={() => openDecision(application, "accepted")}><Check size={15} /> Accept</button>}</div>}
             </article>
           ))}
         </section>

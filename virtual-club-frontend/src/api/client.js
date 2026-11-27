@@ -1,4 +1,11 @@
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1").replace(/\/$/, "");
+const TOKEN_KEY = "supernova.sessionToken";
+
+export const sessionToken = {
+  get: () => window.sessionStorage.getItem(TOKEN_KEY),
+  set: (token) => window.sessionStorage.setItem(TOKEN_KEY, token),
+  clear: () => window.sessionStorage.removeItem(TOKEN_KEY),
+};
 
 export class ApiError extends Error {
   constructor(message, status, code, details) {
@@ -15,6 +22,7 @@ export async function api(path, options = {}) {
     credentials: "include",
     headers: {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(sessionToken.get() ? { Authorization: `Bearer ${sessionToken.get()}` } : {}),
       ...options.headers,
     },
     ...options,
@@ -54,6 +62,8 @@ export const endpoints = {
     me: () => api("/auth/me"),
     login: (body) => api("/auth/login", { method: "POST", body }),
     activate: (body) => api("/auth/activate", { method: "POST", body }),
+    forgotPassword: (body) => api("/auth/forgot-password", { method: "POST", body }),
+    resetPassword: (body) => api("/auth/reset-password", { method: "POST", body }),
     logout: () => api("/auth/logout", { method: "POST" }),
   },
   registration: {
@@ -80,6 +90,7 @@ export const endpoints = {
   leaderboard: () => api("/leaderboard"),
   applications: {
     list: (filters = {}) => api(`/applications${queryString(filters)}`),
+    exportAll: () => api("/applications/export"),
     decide: (id, body) => api(`/applications/${id}/decision`, { method: "PATCH", body }),
   },
   events: {
@@ -104,7 +115,10 @@ export const endpoints = {
   },
   users: {
     list: (filters = {}) => api(`/users${queryString(filters)}`),
+    exportAll: () => api("/users/export"),
     update: (id, body) => api(`/users/${id}`, { method: "PATCH", body }),
+    updatePermissions: (id, body) => api(`/users/${id}/permissions`, { method: "PATCH", body }),
+    remove: (id) => api(`/users/${id}`, { method: "DELETE" }),
   },
   audit: (filters = {}) => api(`/audit-logs${queryString(filters)}`),
 };

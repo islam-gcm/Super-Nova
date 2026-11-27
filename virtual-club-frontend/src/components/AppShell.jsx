@@ -35,14 +35,14 @@ const coreItems = [
 ];
 
 const managementItems = [
-  { to: "/workspace/reviews", label: "Review queue", icon: ClipboardCheck, roles: ["lead", "hr", "department_head"] },
-  { to: "/workspace/applications", label: "Applications", icon: FileClock, roles: ["lead", "hr"] },
-  { to: "/workspace/events", label: "Events", icon: CalendarDays, roles: ["lead", "hr"] },
-  { to: "/workspace/departments", label: "Departments", icon: Building2, roles: ["lead", "hr"] },
-  { to: "/workspace/leaders", label: "Leaders", icon: Users, roles: ["lead", "hr"] },
-  { to: "/workspace/achievements", label: "Achievements", icon: Medal, roles: ["lead", "hr"] },
-  { to: "/workspace/members", label: "Members", icon: Users, roles: ["lead", "hr"] },
-  { to: "/workspace/audit", label: "Audit trail", icon: ScrollText, roles: ["lead", "hr"] },
+  { to: "/workspace/reviews", label: "Review queue", icon: ClipboardCheck, roles: ["super_admin", "lead", "hr", "manager", "department_head"] },
+  { to: "/workspace/applications", label: "Applications", icon: FileClock, roles: ["super_admin", "lead", "hr"] },
+  { to: "/workspace/events", label: "Events", icon: CalendarDays, roles: ["super_admin", "lead", "hr"] },
+  { to: "/workspace/departments", label: "Departments", icon: Building2, roles: ["super_admin", "lead", "hr"] },
+  { to: "/workspace/leaders", label: "Leaders", icon: Users, roles: ["super_admin", "lead", "hr"] },
+  { to: "/workspace/achievements", label: "Achievements", icon: Medal, roles: ["super_admin", "lead", "hr"] },
+  { to: "/workspace/members", label: "Members", icon: Users, roles: ["super_admin", "lead", "hr"] },
+  { to: "/workspace/audit", label: "Audit trail", icon: ScrollText, roles: ["super_admin", "lead", "hr"] },
 ];
 
 function NavItem({ item, collapsed, onNavigate }) {
@@ -87,13 +87,17 @@ export default function AppShell() {
     () => managementItems.filter((item) => item.roles.some((role) => user.roles.includes(role))),
     [user.roles]
   );
-  const primaryRole = user.roles.includes("lead")
+  const primaryRole = user.roles.includes("super_admin")
+    ? "Super Admin"
+    : user.roles.includes("lead")
     ? "Club lead"
     : user.roles.includes("hr")
       ? "HR administrator"
       : user.roles.includes("department_head")
         ? "Department head"
-        : "Club member";
+        : user.roles.includes("manager")
+          ? "Task manager"
+          : "Club member";
   const currentLabel = [...coreItems, ...managementItems].find((item) => (
     item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
   ))?.label || "Workspace";
@@ -165,7 +169,7 @@ export default function AppShell() {
             <div className="user-summary">
               <span className="avatar">{initials(user.fullName)}</span>
               <span><strong>{user.fullName}</strong><small>{primaryRole}</small></span>
-              {user.roles.includes("lead") || user.roles.includes("hr") ? <ShieldCheck className="admin-mark" size={16} /> : null}
+              {user.roles.some((role) => ["super_admin", "lead", "hr"].includes(role)) ? <ShieldCheck className="admin-mark" size={16} /> : null}
             </div>
           </div>
         </header>

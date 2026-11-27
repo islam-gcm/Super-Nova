@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Bell, BookOpenCheck, CheckCircle2, DoorClosed, DoorOpen, Orbit, Sparkles, Target, Trophy } from "lucide-react";
+import { Bell, BookOpenCheck, CheckCircle2, DoorClosed, DoorOpen, Download, Orbit, Sparkles, Target, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { endpoints } from "../api/client";
 import PageIntro from "../components/PageIntro";
@@ -10,11 +10,14 @@ import { EmptyState, ErrorState, LoadingState } from "../components/Feedback";
 import { useAuth } from "../state/AuthContext";
 import { useToast } from "../state/ToastContext";
 import { errorMessage } from "../lib/format";
+import { exportExcel, memberRows, applicationRows } from "../lib/exportExcel";
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const canManageRegistration = user.roles.includes("lead") || user.roles.includes("hr");
+  const canManageRegistration = user.roles.some((role) => ["super_admin", "lead", "hr"].includes(role));
+  const canExport = user.roles.includes("super_admin") || user.roles.includes("hr") || (user.roles.includes("lead") && user.permissions?.exportData);
+  const [exportBusy, setExportBusy] = useState("");
   const [data, setData] = useState(null);
   const [registration, setRegistration] = useState(null);
   const [registrationError, setRegistrationError] = useState("");
@@ -61,6 +64,32 @@ export default function DashboardPage() {
     } finally {
       setRegistrationBusy(false);
     }
+  }
+
+  async function download(kind) {
+    setExportBusy(kind);
+    try {
+      if (kind === "members") {
+        const response = await endpoints.users.exportAll();
+        await exportExcel("supernova-members", "Members", [
+          ["Name", "name"], ["Email", "email", 32], ["Phone", "phone"],
+          ["Roles", "roles"], ["Status", "status"], ["Departments", "departments", 30],
+          ["Points", "points"], ["Completed tasks", "completed"], ["Joined", "joined"], ["Last login", "lastLogin"],
+        ], memberRows(response.data.users));
+      } else {
+        const response = await endpoints.applications.exportAll();
+        await exportExcel("supernova-applications", "Applications", [
+          ["Name", "name"], ["Email", "email", 32], ["Phone", "phone"],
+          ["Field of study", "field"], ["University", "university"], ["Department", "department"],
+          ["Why join", "motivation", 55], ["Skills", "skills"], ["Interests", "interests"],
+          ["Weekly meeting", "weeklyMeeting"], ["Available times", "availableTimes"],
+          ["Favorite phenomenon", "phenomenon"], ["Status", "status"], ["Applied", "applied"],
+          ["Reviewed", "reviewed"], ["Reviewer", "reviewer"], ["Decision note", "note"],
+        ], applicationRows(response.data.applications));
+      }
+      showToast(`${kind === "members" ? "Members" : "Applications"} exported to Excel.`);
+    } catch (requestError) { showToast(errorMessage(requestError), "error"); }
+    finally { setExportBusy(""); }
   }
 
   const assignments = useMemo(() => new Map((data?.activeAssignments || []).map((item) => [String(item.task?._id), item])), [data]);
@@ -112,6 +141,7 @@ export default function DashboardPage() {
       <PageIntro eyebrow="Member observatory" title={`Good to see you, ${firstName}.`} description="Here is what is moving across your SuperNova orbit today." actions={<Link className="button button-primary" to="/workspace/tasks"><BookOpenCheck size={17} /> Browse all tasks</Link>} />
       {error ? <ErrorState message={error} onRetry={load} /> : !data ? <LoadingState rows={4} /> : (
         <>
+          {canExport && <section className="registration-control-card"><div className="registration-control-copy"><span className="eyebrow">Data export</span><h2>Download club records</h2><p>Save the complete members or applications list as an Excel file.</p></div><div className="registration-control-actions"><button className="button button-primary" onClick={() => download("members")} disabled={Boolean(exportBusy)}><Download size={17} /> {exportBusy === "members" ? "Preparing..." : "Export members"}</button><button className="button button-ghost" onClick={() => download("applications")} disabled={Boolean(exportBusy)}><Download size={17} /> {exportBusy === "applications" ? "Preparing..." : "Export applications"}</button></div></section>}
           {canManageRegistration && (
             <section className="registration-control-card" aria-labelledby="registration-control-title">
               <div className="registration-control-copy">

@@ -10,6 +10,8 @@ const router = express.Router();
 
 router.post("/login", loginLimiter, validate(schemas.login), asyncHandler(controller.login));
 router.post("/activate", validate(schemas.activateInvite), asyncHandler(controller.activate));
+router.post("/forgot-password", loginLimiter, validate(schemas.forgotPassword), asyncHandler(controller.forgotPassword));
+router.post("/reset-password", loginLimiter, validate(schemas.resetPassword), asyncHandler(controller.resetPassword));
 router.post("/logout", controller.logout);
 router.get("/me", authenticate, controller.me);
 

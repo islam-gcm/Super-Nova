@@ -30,7 +30,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2>Cookies and browser storage</h2>
-          <p>The Virtual Club sets an <code>accessToken</code> cookie when you log in or activate an account. It keeps you signed in for up to 24 hours and is cleared when you log out. It is HTTP-only, and it is marked Secure when the site runs in production over HTTPS. This cookie is used for member authentication.</p>
+          <p>The Virtual Club sets an <code>accessToken</code> cookie when you log in or activate an account. It also stores a session token in this browser tab so login works when the browser blocks cookies between the website and API. These tokens keep you signed in for up to 24 hours and are cleared when you log out. The cookie is HTTP-only and marked Secure in production.</p>
           <p>The public website saves your light or dark theme choice in your browser&apos;s local storage. That preference is not a cookie. You can clear cookies and local storage in your browser settings; clearing the login cookie signs you out.</p>
           <p>The current application code does not set advertising or analytics cookies. If that changes, we will update this notice and add any choice controls required for those technologies.</p>
         </section>

@@ -3054,7 +3054,7 @@ h3,
 .application-person p { margin: 0; }
 .application-contact { display: grid; gap: 7px; min-width: 0; }
 .application-contact span { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; }
-.application-summary > p { margin: 0 0 8px; color: var(--text-soft); font-size: 0.67rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.application-summary > p { margin: 0 0 8px; color: var(--text-soft); font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .application-summary > div { display: flex; flex-wrap: wrap; gap: 4px; }
 .application-summary > div span, .role-stack em { padding: 3px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-dim); font-size: 0.55rem; font-style: normal; }
 .application-meta { display: grid; justify-items: start; gap: 6px; }

@@ -4,10 +4,8 @@ const Department = require("../models/Department");
 const ApiError = require("../utils/ApiError");
 const { sendData } = require("../utils/response");
 const { pagination, paginationMeta } = require("../utils/pagination");
-const { ROLES } = require("../constants");
 const {
   isPrivileged,
-  managesDepartment,
   claimTask,
   leaveTask,
   submitTask,
@@ -23,14 +21,7 @@ const create = async (req, res) => {
   if (input.departmentId && !department) {
     throw new ApiError(422, "DEPARTMENT_NOT_FOUND", "The selected department is unavailable");
   }
-  if (!isPrivileged(req.user)) {
-    if (!req.user.roles.includes(ROLES.DEPARTMENT_HEAD) || input.type !== "department") {
-      throw new ApiError(403, "TASK_SCOPE_FORBIDDEN", "Department heads can only create department tasks");
-    }
-    if (!managesDepartment(req.user, department._id)) {
-      throw new ApiError(403, "TASK_SCOPE_FORBIDDEN", "You cannot create a task for another department");
-    }
-  }
+  if (!isPrivileged(req.user)) throw new ApiError(403, "TASK_SCOPE_FORBIDDEN", "You cannot create tasks");
 
   const task = await Task.create({
     title: input.title,

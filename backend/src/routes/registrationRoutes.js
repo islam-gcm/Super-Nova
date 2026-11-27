@@ -11,7 +11,7 @@ router.get("/status", asyncHandler(controller.status));
 router.patch(
   "/status",
   authenticate,
-  authorize(ROLES.LEAD, ROLES.HR),
+  authorize(ROLES.SUPER_ADMIN, ROLES.LEAD, ROLES.HR),
   validate(schemas.registrationStatusUpdate),
   asyncHandler(controller.updateStatus)
 );

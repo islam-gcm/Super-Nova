@@ -20,11 +20,12 @@ const seedAdmin = async () => {
     { email },
     {
       $set: { fullName, passwordHash, status: "active" },
-      $addToSet: { roles: { $each: [ROLES.LEAD, ROLES.MEMBER] } },
+      $inc: { authVersion: 1 },
+      $addToSet: { roles: { $each: [ROLES.SUPER_ADMIN, ROLES.LEAD, ROLES.MEMBER] } },
     },
     { new: true, upsert: true, runValidators: true }
   );
-  console.log(`Lead account ready: ${user.email}`);
+  console.log(`Super Admin account ready: ${user.email}`);
 };
 
 seedAdmin()

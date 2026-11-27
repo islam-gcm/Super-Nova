@@ -8,7 +8,7 @@ const { ROLES } = require("../constants");
 
 const router = express.Router();
 
-router.get("/", authenticate, authorize(ROLES.LEAD, ROLES.HR, ROLES.DEPARTMENT_HEAD), validate(schemas.assignmentList), asyncHandler(controller.list));
-router.patch("/:id/review", authenticate, authorize(ROLES.LEAD, ROLES.HR, ROLES.DEPARTMENT_HEAD), validate(schemas.assignmentReview), asyncHandler(controller.review));
+router.get("/", authenticate, authorize(ROLES.SUPER_ADMIN, ROLES.LEAD, ROLES.HR, ROLES.MANAGER, ROLES.DEPARTMENT_HEAD), validate(schemas.assignmentList), asyncHandler(controller.list));
+router.patch("/:id/review", authenticate, authorize(ROLES.SUPER_ADMIN, ROLES.LEAD, ROLES.HR, ROLES.MANAGER, ROLES.DEPARTMENT_HEAD), validate(schemas.assignmentReview), asyncHandler(controller.review));
 
 module.exports = router;

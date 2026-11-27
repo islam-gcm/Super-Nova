@@ -72,6 +72,8 @@ const activateInvite = z.object({
   params: empty,
   query: empty,
 });
+const forgotPassword = z.object({ body: z.object({ email }).strict(), params: empty, query: empty });
+const resetPassword = z.object({ body: z.object({ token: z.string().min(20).max(200), password }).strict(), params: empty, query: empty });
 
 const departmentCreate = z.object({
   body: z.object({
@@ -207,7 +209,7 @@ const eventUpdate = z.object({
 
 const userUpdate = z.object({
   body: z.object({
-    roles: z.array(z.enum(["lead", "hr", "member"])).min(1).max(3).optional(),
+    roles: z.array(z.enum(["lead", "hr", "manager", "member"])).min(1).max(4).optional(),
     departmentIds: z.array(objectId).max(20).optional(),
     status: z.enum(["active", "suspended"]).optional(),
   }).strict().refine((value) => Object.keys(value).length > 0, "At least one field is required"),
@@ -216,6 +218,11 @@ const userUpdate = z.object({
 });
 
 const listQuery = z.object({ body: empty, params: empty, query: z.object(pageQuery) });
+const userPermissions = z.object({
+  body: z.object({ manageMembers: z.boolean(), exportData: z.boolean() }).strict(),
+  params: z.object({ id: objectId }),
+  query: empty,
+});
 
 const contentFields = {
   roleTag: z.string().trim().max(80).optional(),
@@ -239,6 +246,9 @@ module.exports = {
   registrationStatusUpdate,
   login,
   activateInvite,
+  forgotPassword,
+  resetPassword,
+  userPermissions,
   departmentCreate,
   departmentUpdate,
   departmentHeads,

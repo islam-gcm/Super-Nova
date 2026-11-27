@@ -13,7 +13,7 @@ const list = async (req, res) => {
   if (query.status) filter.status = query.status;
   if (query.taskId) filter.task = query.taskId;
 
-  const isPrivileged = req.user.roles.some((role) => [ROLES.LEAD, ROLES.HR].includes(role));
+  const isPrivileged = req.user.roles.some((role) => [ROLES.SUPER_ADMIN, ROLES.LEAD, ROLES.HR, ROLES.MANAGER, ROLES.DEPARTMENT_HEAD].includes(role));
   if (!isPrivileged) {
     const taskIds = await Task.find({
       type: "department",

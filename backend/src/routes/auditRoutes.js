@@ -11,7 +11,7 @@ const router = express.Router();
 router.get(
   "/",
   authenticate,
-  authorize(ROLES.LEAD, ROLES.HR),
+  authorize(ROLES.SUPER_ADMIN, ROLES.LEAD, ROLES.HR),
   validate(schemas.listQuery),
   asyncHandler(controller.list)
 );

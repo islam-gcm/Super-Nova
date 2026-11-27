@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Check, KeyRound, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { endpoints } from "../api/client";
 import Brand from "../components/Brand";
 import SceneBackdrop from "../components/SceneBackdrop";
 import { errorMessage } from "../lib/format";
@@ -11,7 +10,7 @@ import { useAuth } from "../state/AuthContext";
 export default function ActivatePage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { refresh } = useAuth();
+  const { activate } = useAuth();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
@@ -27,8 +26,7 @@ export default function ActivatePage() {
     setBusy(true);
     setError("");
     try {
-      await endpoints.auth.activate({ token, password });
-      await refresh();
+      await activate({ token, password });
       navigate("/workspace", { replace: true });
     } catch (requestError) {
       setError(errorMessage(requestError));
